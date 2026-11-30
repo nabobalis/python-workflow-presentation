@@ -1,0 +1,4 @@
+/.quarto/
+/slides_files/
+index.html
+**/*.quarto_ipynb

@@ -1,0 +1,21 @@
+project:
+  type: default
+  output-dir: docs
+  render:
+    - slides.qmd
+format:
+  dtslides-revealjs:
+    css: layout.css
+    width: 1280
+    height: 720
+    transition: none
+    background-transition: none
+    center: true
+    controls: true
+    progress: true
+    slide-number: true
+    hash: true
+    incremental: false
+    code-line-numbers: false
+    embed-resources: true
+    html-math-method: plain

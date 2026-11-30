@@ -1,0 +1,293 @@
+---
+pagetitle: "How I manage Python versions"
+output-file: index.html
+---
+
+## {.title-slide}
+
+::: {.deck-label}
+Freij Enterprises Ltd.
+:::
+
+::: {.deck-title}
+How I manage Python versions
+:::
+
+::: {.accent-line}
+:::
+
+::: {.deck-subtitle}
+The miserable experience of Python package management.
+:::
+
+::: {.deck-footer}
+Nabil Freij · LMSAL
+:::
+
+## What Python is this?
+
+On my machine, `python --version` gives the same answer in my aiapy and Quarto terminals.
+Which one can see my aiapy install?
+
+:::: {.grid-2}
+::: {.card .blue}
+::: {.label}
+My aiapy terminal
+:::
+
+```text
+…/envs/aiapy/bin/python
+```
+
+I use this copy of Python to work on aiapy.
+:::
+
+::: {.card .amber}
+::: {.label}
+The terminal that builds these slides
+:::
+
+```text
+…/envs/quarto/bin/python
+```
+
+Quarto has its own copy of Python and its own installed packages.
+:::
+::::
+
+A Python **interpreter** is the program that runs Python code.
+An **environment** gives it a place to find its packages.
+This command prints the path in either terminal.
+
+```bash
+python -c "import sys; print(sys.executable)"
+```
+
+## Python on Macs
+
+:::: {.mac-layout}
+::: {.comic}
+![](images/xkcd-python-environment.png){fig-alt="A tangle of arrows connects the Mac's system Python, Homebrew, Anaconda and several copies of pip."}
+
+[xkcd #1987](https://xkcd.com/1987/) · Randall Munroe · [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/)
+:::
+
+::: {}
+**Older Macs** shipped with Python 2.7 at `/usr/bin/python`. Apple removed it in macOS Monterey 12.3.
+
+**On newer Macs**, `/usr/bin/python3` belongs to Apple's developer tools. Xcode or its Command Line Tools supply the interpreter.
+
+**Homebrew.** Run `brew install python` for another copy. On Apple silicon, its usual path is `/opt/homebrew/bin/python3`.
+
+```bash
+type -a python3  # Find all matches
+```
+
+Try it before and after any environment activation.
+Watch which Python moves to the top.
+:::
+::::
+
+
+## How I manage Python environments
+
+:::: {.flow-row}
+::: {.node .blue}
+**micromamba**
+
+Creates and activates environments - installs Python
+:::
+::: {.arrow}
+&rarr;
+:::
+::: {.node .cyan}
+**conda-forge**
+
+The channel I get packages from
+:::
+::: {.arrow}
+&rarr;
+:::
+::: {.node .green}
+**aiapy environment**
+
+A directory holding Python 3.14 and uv
+:::
+::::
+
+**Conda** is a package manager that can install Python and its dependencies into isolated directories called environments.
+
+**Micromamba** is a lightweight alternative to conda.
+It can create and activate environments, and it can install packages from channels like conda-forge.
+
+**Why** - Micromamba is an external binary with no Python dependency.
+It can bootstrap a fresh machine without needing Python.
+
+## Creating a new environment
+
+On a new machine, install micromamba, enable shell initialization so your terminal understands `activate`, then open a fresh terminal.
+[Micromamba setup for your operating system](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html)
+
+```bash
+micromamba create -n aiapy -c conda-forge python=3.14 uv
+micromamba activate aiapy
+python --version
+```
+
+:::: {.grid-2}
+::: {.card .blue}
+::: {.label}
+Once per environment
+:::
+
+`create` installs a compatible Python 3.14.x and uv. The `-n aiapy` gives the environment a name I can come back to.
+:::
+
+::: {.card .cyan}
+::: {.label}
+When I open another terminal
+:::
+
+`activate aiapy` puts this environment first when my shell looks up `python`. I can switch back to the previous environment with `micromamba deactivate`.
+:::
+::::
+
+## I have a virtual environment, now what?
+
+You can install packages with conda, but I prefer to use **uv** and **pip**.
+
+:::: {.grid-2}
+::: {.card .blue}
+::: {.label}
+uv
+:::
+
+Installs packages 10-100× faster than pip.
+One tool in place of pip, pip-tools, pipx, pyenv and virtualenv.
+
+:::
+::: {.card .indigo}
+::: {.label}
+pixi
+:::
+
+Installs conda-forge packages like micromamba does, and uses uv for packages from PyPI.
+:::
+::::
+
+::: {.banner .amber}
+uv and pixi can also install Python and create environments: `uv python install 3.14`.
+:::
+
+## Why do I not conda install packages?
+
+I develop packages locally from a Git source checkout.
+I want to edit the code and have Python pick up the changes without reinstalling.
+
+```bash
+git clone https://github.com/LM-SAL/aiapy.git
+cd aiapy
+uv pip install -e ".[dev]"
+```
+
+:::: {.grid-3}
+::: {.card .blue}
+::: {.label}
+`.` means here
+:::
+
+Install the package from this checkout. Dependencies such as NumPy can come from the Python Package Index (PyPI).
+:::
+::: {.card .green}
+::: {.label}
+`-e` means editable
+:::
+
+Edit a Python function, start a fresh Python session, and the next import picks up the change.
+:::
+::: {.card .indigo}
+::: {.label}
+`[dev]` asks for extras
+:::
+
+aiapy defines a set of additional packages for its developers, including tools for tests and documentation.
+:::
+::::
+
+## What does this mean for notebooks?
+
+A notebook runs code in a **kernel**, a process with its own Python interpreter.
+Changing environments in a terminal leaves an already-running kernel on its original Python.
+
+:::: {.grid-2}
+::: {.card .amber}
+::: {.label}
+In the notebook that cannot import aiapy
+:::
+
+```python
+import sys
+print(sys.executable)
+```
+
+If that path points to another environment, select the aiapy kernel and rerun the cell.
+:::
+::: {.card .blue}
+::: {.label}
+If aiapy is missing from the kernel picker
+:::
+
+```bash
+micromamba activate aiapy
+uv pip install ipykernel
+python -m ipykernel install --user \
+  --name aiapy \
+  --display-name "Python (aiapy)"
+```
+
+Now choose **Python (aiapy)** in the notebook.
+:::
+::::
+
+In the selected kernel, run `import aiapy` and `print(aiapy.__file__)`.
+
+## What I suggest for Mac users with Homebrew
+
+Leave Homebrew's own Python alone.
+Homebrew upgrades it on its own schedule, and it refuses `pip install`.
+
+:::: {.grid-2}
+::: {.card .blue}
+::: {.label}
+Straight uv: everything from PyPI
+:::
+
+```bash
+brew install uv
+uv python install 3.14
+cd my-analysis
+uv venv --python 3.14
+source .venv/bin/activate
+uv pip install aiapy jupyterlab
+```
+:::
+
+::: {.card .green}
+::: {.label}
+Straight conda-forge: micromamba
+:::
+
+```bash
+brew install micromamba
+micromamba shell init --shell zsh \
+  --root-prefix ~/mamba
+# open a new terminal
+micromamba create -n science \
+  -c conda-forge python=3.14 \
+  aiapy jupyterlab
+micromamba activate science
+```
+:::
+::::
+
+Prefer the `conda` command? `brew install --cask miniforge` gives you conda with conda-forge as its default channel.

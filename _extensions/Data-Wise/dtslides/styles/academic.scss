@@ -1,0 +1,70 @@
+// ============================================================
+// dtslides — Academic Theme (academic.scss)
+// Deck-specific palette; keep these colours aligned with layout.css.
+// Usage: format: dtslides-revealjs
+// ============================================================
+
+/*-- scss:defaults --*/
+
+// --- Academic Color Palette (Navy/Slate) ---
+$primary: #153255;
+$accent: #2563eb;
+$secondary: #52647a;
+
+// --- Theme Color Assignments ---
+$body-bg: #ffffff;
+$body-color: #243348;
+$link-color: $accent;
+$link-color-hover: lighten($accent, 15%);
+$selection-bg: lighten($secondary, 30%);
+$selection-color: $primary;
+$code-color: #4758ab;
+
+// --- Heading Colors ---
+$heading-h2-color: $primary;
+
+// --- Table Colors ---
+$table-header-bg: #dbeafe;
+$table-stripe-bg: #f2f7ff;
+$table-border-color: $secondary;
+
+// --- Font Families ---
+$font-family-sans-serif: "Roboto", sans-serif !default;
+$font-family-monospace: "Fira Code", monospace !default;
+$font-family-heading: "Lato", sans-serif;
+
+// --- Font Sizes ---
+$font-size-root: 32px;
+$font-size: 1em !default;
+$font-size-medium-small: 0.8em !default;
+$font-size-small: 0.75em !default;
+
+// --- Spacing ---
+$spacing-xs: 0.5rem;
+$spacing-sm: 0.75rem;
+$spacing-md: 1rem;
+$spacing-xl: 2rem;
+
+// --- Line Heights ---
+$line-height-body: 1.5;
+$line-height-heading: 1.2;
+
+// --- Presentation Variables (Quarto) ---
+$presentation-font-size-root: $font-size-root;
+$presentation-h1-font-size: 2.2em !default;
+$presentation-h2-font-size: 1.6em !default;
+$presentation-h3-font-size: 1.1em !default;
+$presentation-heading-font: $font-family-heading !default;
+$presentation-heading-color: $primary;
+$presentation-heading-line-height: $line-height-heading;
+$presentation-font-smaller: $font-size-medium-small !default;
+
+// --- Code Block Settings ---
+$code-line-height: 1.4 !default;
+$code-font-family: $font-family-monospace !default;
+$code-block-font-size: 0.65em !default;
+$code-block-bg: #f0f3f7 !default;
+
+/*-- scss:rules --*/
+
+@import '_shared';
